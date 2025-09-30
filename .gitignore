@@ -1,0 +1,4 @@
+client
+assets
+backend/venv
+backend/main.py
