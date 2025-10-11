@@ -80,22 +80,6 @@ npm start
 - **Machine Learning**: XGBoost, TensorFlow, Keras, scikit-learn
 - **Image Processing**: OpenCV, PIL
 
-## Project Structure
-
-```
-OncoAlert/
-├── client/                 # React frontend
-│   ├── src/
-│   │   ├── pages/         # React components
-│   │   ├── images/        # Static images
-│   │   └── ...
-├── backend/               # Python backend
-│   ├── server.py         # Flask server
-│   ├── requirements.txt  # Python dependencies
-│   └── ...
-└── README.md
-```
-
 ## Contributing
 
 1. Fork the repository
