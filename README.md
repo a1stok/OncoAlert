@@ -4,7 +4,7 @@ OncoAlert is an AI-powered cancer detection system that utilizes machine learnin
 
 ## Presentation
 
-**Demo Video**: [Watch OncoAlert in action](https://drive.google.com/file/d/1sQm__Y5yCkseRR3_ttq-_iUPjugM1lqC/view?usp=drive_link)
+![OncoAlert Demo](client/public/OncoAlert.gif)
 
 ## Installation
 
