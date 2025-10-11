@@ -1,0 +1,8 @@
+/* index.css - Only imports common.css */
+@import './common.css';
+@import "~slick-carousel/slick/slick.css";
+@import "~slick-carousel/slick/slick-theme.css";
+
+code {
+  font-family: 'Montserrat', monospace;
+}

@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyc
+venv/
+env/
+ENV/
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+
+# React build
+client/build/
+client/dist/
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.production.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Machine Learning / Data Science
+*.h5
+*.pkl
+*.joblib
+*.model
+assets1/
+data/
+models/
+
+# OncoAlert specific
+backend/__pycache__/
+backend/assets1/
+backend/uploaded_images/

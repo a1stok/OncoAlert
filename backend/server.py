@@ -1,5 +1,6 @@
 from flask import Flask, request, jsonify, send_from_directory
 import os
+import sys
 import glob
 import numpy as np
 import cv2
@@ -9,79 +10,99 @@ from keras.applications.vgg16 import VGG16
 import xgboost as xgb
 from werkzeug.utils import secure_filename
 from flask_cors import CORS
-import glob
+
+# Fix Unicode encoding issues
+sys.stdout.reconfigure(encoding='utf-8')
 
 #####################################################
 # Constants
 IMAGE_SIZE = 64
 
-# Lists to capture training data and labels
-training_images = []
-training_labels = [] 
+# Check if training data exists
+train_dirs = glob.glob("../assets1/train/*")
+val_dirs = glob.glob("../assets1/validate/*")
 
-for folder_path in glob.glob("../assets1/train/*"):
-    label = os.path.basename(folder_path)  # Get folder name as label
-    for image_path in glob.glob(os.path.join(folder_path, "*.jpg")):
-        image = cv2.imread(image_path, cv2.IMREAD_COLOR)
-        image = cv2.resize(image, (IMAGE_SIZE, IMAGE_SIZE))
-        image = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
-        training_images.append(image)
-        training_labels.append(label)
+if not train_dirs or not val_dirs:
+    print("Warning: Training data not found. Server will start in demo mode.")
+    print("To use full functionality, create the following directory structure:")
+    print("  ../assets1/train/")
+    print("  ../assets1/validate/")
+    print("  ../assets1/validate/user/")
+    
+    # Create demo mode variables
+    vgg16_model = None
+    xgb_model = None
+    label_encoder = None
+else:
+    # Lists to capture training data and labels
+    training_images = []
+    training_labels = [] 
 
-# Convert lists to numpy arrays        
-training_images = np.array(training_images)
-training_labels = np.array(training_labels)
+    for folder_path in train_dirs:
+        label = os.path.basename(folder_path)  # Get folder name as label
+        for image_path in glob.glob(os.path.join(folder_path, "*.jpg")):
+            image = cv2.imread(image_path, cv2.IMREAD_COLOR)
+            if image is not None:
+                image = cv2.resize(image, (IMAGE_SIZE, IMAGE_SIZE))
+                image = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
+                training_images.append(image)
+                training_labels.append(label)
 
-# Lists to capture test/validation data and labels
-validation_images = []
-validation_labels = [] 
-for folder_path in glob.glob("../assets1/validate/*"):
-    label = os.path.basename(folder_path)  # Get folder name as label
-    for image_path in glob.glob(os.path.join(folder_path, "*.jpg")):
-        image = cv2.imread(image_path, cv2.IMREAD_COLOR)
-        image = cv2.resize(image, (IMAGE_SIZE, IMAGE_SIZE))
-        image = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
-        validation_images.append(image)
-        validation_labels.append(label)
+    # Convert lists to numpy arrays        
+    training_images = np.array(training_images)
+    training_labels = np.array(training_labels)
 
-# Convert lists to numpy arrays                
-validation_images = np.array(validation_images)
-validation_labels = np.array(validation_labels)
+    # Lists to capture test/validation data and labels
+    validation_images = []
+    validation_labels = [] 
+    for folder_path in val_dirs:
+        label = os.path.basename(folder_path)  # Get folder name as label
+        for image_path in glob.glob(os.path.join(folder_path, "*.jpg")):
+            image = cv2.imread(image_path, cv2.IMREAD_COLOR)
+            if image is not None:
+                image = cv2.resize(image, (IMAGE_SIZE, IMAGE_SIZE))
+                image = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
+                validation_images.append(image)
+                validation_labels.append(label)
 
-# Encode labels from text to integers (Fit once on both sets of labels)
-label_encoder = preprocessing.LabelEncoder()
-all_labels = np.concatenate([training_labels, validation_labels])
-label_encoder.fit(all_labels)
+    # Convert lists to numpy arrays                
+    validation_images = np.array(validation_images)
+    validation_labels = np.array(validation_labels)
 
-# Encode training and validation labels
-training_labels_encoded = label_encoder.transform(training_labels)
-validation_labels_encoded = label_encoder.transform(validation_labels)
+    # Encode labels from text to integers (Fit once on both sets of labels)
+    label_encoder = preprocessing.LabelEncoder()
+    all_labels = np.concatenate([training_labels, validation_labels])
+    label_encoder.fit(all_labels)
 
-# Split data into train and validation datasets
-x_train, y_train, x_val, y_val = training_images, training_labels_encoded, validation_images, validation_labels_encoded
+    # Encode training and validation labels
+    training_labels_encoded = label_encoder.transform(training_labels)
+    validation_labels_encoded = label_encoder.transform(validation_labels)
 
-# Normalize pixel values to between 0 and 1
-x_train, x_val = x_train / 255.0, x_val / 255.0
+    # Split data into train and validation datasets
+    x_train, y_train, x_val, y_val = training_images, training_labels_encoded, validation_images, validation_labels_encoded
 
-# Load VGG16 model without top layers
-vgg16_model = VGG16(weights='imagenet', include_top=False, input_shape=(IMAGE_SIZE, IMAGE_SIZE, 3))
+    # Normalize pixel values to between 0 and 1
+    x_train, x_val = x_train / 255.0, x_val / 255.0
 
-# Make loaded layers non-trainable
-for layer in vgg16_model.layers:
-    layer.trainable = False
+    # Load VGG16 model without top layers
+    vgg16_model = VGG16(weights='imagenet', include_top=False, input_shape=(IMAGE_SIZE, IMAGE_SIZE, 3))
 
-# Use VGG16 features for training
-train_features = vgg16_model.predict(x_train)
-train_features_flattened = train_features.reshape(train_features.shape[0], -1)
+    # Make loaded layers non-trainable
+    for layer in vgg16_model.layers:
+        layer.trainable = False
 
-# XGBoost classifier
-xgb_model = xgb.XGBClassifier()
-xgb_model.fit(train_features_flattened, y_train)
+    # Use VGG16 features for training
+    train_features = vgg16_model.predict(x_train)
+    train_features_flattened = train_features.reshape(train_features.shape[0], -1)
+
+    # XGBoost classifier
+    xgb_model = xgb.XGBClassifier()
+    xgb_model.fit(train_features_flattened, y_train)
 
 #####################################################
 
 app = Flask(__name__)
-CORS(app, supports_credentials=True)
+CORS(app, origins=['http://localhost:3000', 'http://127.0.0.1:3000'], supports_credentials=True)
 
 app.secret_key = "oncoalert-ignition-hacks"
 UPLOAD_FOLDER = '../assets1/validate/user'
@@ -99,9 +120,19 @@ def main():
 
 @app.route('/analyze')
 def analyze():
+    # Check if models are available
+    if vgg16_model is None or xgb_model is None or label_encoder is None:
+        return jsonify({
+            'predicted_label': 'Demo Mode - Training data not available',
+            'message': 'Server is running in demo mode. To enable full functionality, add training data to ../assets1/train/ and ../assets1/validate/ directories.'
+        })
+    
     files = glob.glob(os.path.join(app.config['UPLOAD_FOLDER'], '*'))
     if not files:
-        return jsonify({'message': 'No images to analyze.', 'status': 'failed'}), 404
+        return jsonify({
+            'predicted_label': 'No images uploaded yet',
+            'message': 'Please upload an image first before analyzing.'
+        })
 
     # Select the most recently uploaded image
     latest_file = max(files, key=os.path.getctime)
@@ -191,4 +222,5 @@ def delete_file():
 
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    print("Starting OncoAlert server on http://127.0.0.1:5000")
+    app.run(host='127.0.0.1', port=5000, debug=True)
