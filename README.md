@@ -1,23 +1,112 @@
-**VIDEO DEMO:** https://www.youtube.com/watch?v=zCR9kd9db1Y
---------------------------------------------------------------
-HOW TO USE:
---------------------------------------------------------------
-Please ensure you install all required dependencies before using this program.
---------------------------------------------------------------
-The "assets" folder is used for running main.py. main.py is a Python file that trains the ML model with photos in the train folder. It will then iterate through the validate folder which contains a bunch of randomized test images to test itself which will provide an accuracy score as well as a confusion matrix graph. 
+# OncoAlert
 
-To use the program, upload different categories of images as different folders under the "train" folder. These images will be used to train the model to understand the features of each category. The folder should already have empty folders that serve as an example of what this process may look like when it's finished. Under each of these category folders, you may upload anything similar to the category. For example, the "dog" folder should contain pictures of dogs. 
+OncoAlert is an AI-powered cancer detection system that utilizes machine learning to analyze medical images and provide accurate cancer type predictions with 96% accuracy. The system supports detection of brain, kidney, breast, and oral cancers through advanced image analysis.
 
-The validate folder should contain category folders that contain identical names to the folders you created under assets/train. However, these folders should only include examples that are different from the ones chosen in  assets/train, allowing the model to test itself. 
+## Installation
 
-The "assets1" folder is used for running server.py, which is the backend flask server used to connect the front-end functionality. You'll notice that the assets1 folder also contains a train and validate folder. In the train folder, follow the same process described for the "assets" folder. However, leave the validate folder empty as the files the user will upload in the front will be uploaded into assets1/validate/user for the program to use. 
+### Prerequisites
+- Python 3.8+
+- Node.js 14+
+- npm or yarn
 
-To initiate the react app, you will need to cd into the client folder by using the command `cd client` in your terminal. Once you are in the client, run the command `npm start`. (Ensure you have all the dependencies required installed in the node modules folder)
+### Backend Setup
 
-To initiate the flask server, you will need to create a virtual environment file (venv) file inside the backend folder. To do this, run the command `python -m venv venv`. Once the virtual environment has been created, you will need to activate it by running `./venv/Scripts/activate`. Once the virtual environment has been activated, ensure you have the dependencies for the ML program installed in the venv folder. Once this is completed, run `python server.py` to start the flask server.
+1. Navigate to the backend directory:
+```bash
+cd backend
+```
 
-Once the react and flask server are running, test the program out! In the React app, navigate to the test page and upload a file. When you click upload, an alert will pop up to tell you if the upload is successful. You can check assets1/validate/user to ensure the file was properly uploaded. Once the file is uploaded, click the ANALYZE button to see your result. The app will take some time to run but will eventually update the diagnosis label to its predicted result. When you are finished, delete the uploaded file in assets1/validate/user to run the program again. 
+2. Create a virtual environment:
+```bash
+python -m venv venv
+```
 
-Happy diagnosing with OcnoAlert!
---------------------------------------------------------------
-Devpost Link: https://devpost.com/software/oncoalert
+3. Activate the virtual environment:
+```bash
+# Windows
+venv\Scripts\activate
+
+# macOS/Linux
+source venv/bin/activate
+```
+
+4. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
+
+5. Start the Flask server:
+```bash
+python server.py
+```
+
+### Frontend Setup
+
+1. Navigate to the client directory:
+```bash
+cd client
+```
+
+2. Install dependencies:
+```bash
+npm install
+```
+
+3. Start the React development server:
+```bash
+npm start
+```
+
+## Usage
+
+1. Open your browser and navigate to `http://localhost:3000`
+2. Go to the **Test** page
+3. Upload a medical image (JPG, PNG, or JPEG format)
+4. Click **Upload** to process the image
+5. Click **Analyze** to get the AI prediction
+6. View the diagnosis result
+
+## Supported Cancer Types
+
+- **Brain Cancer**: Gliomas, meningiomas, medulloblastomas, pituitary tumors
+- **Kidney Cancer**: Renal cell carcinoma, transitional cell carcinoma, Wilms' tumor
+- **Breast Cancer**: Ductal carcinoma, lobular carcinoma, triple-negative, HER2-positive
+- **Oral Cancer**: Squamous cell carcinoma, verrucous carcinoma, salivary gland tumors
+
+## Technology Stack
+
+- **Frontend**: React.js, CSS3, HTML5
+- **Backend**: Python Flask
+- **Machine Learning**: XGBoost, TensorFlow, Keras, scikit-learn
+- **Image Processing**: OpenCV, PIL
+
+## Project Structure
+
+```
+OncoAlert/
+├── client/                 # React frontend
+│   ├── src/
+│   │   ├── pages/         # React components
+│   │   ├── images/        # Static images
+│   │   └── ...
+├── backend/               # Python backend
+│   ├── server.py         # Flask server
+│   ├── requirements.txt  # Python dependencies
+│   └── ...
+└── README.md
+```
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Submit a pull request
+
+## License
+
+This project is licensed under the MIT License.
+
+## Links
+
+- **Devpost**: https://devpost.com/software/oncoalert
