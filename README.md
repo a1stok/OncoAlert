@@ -2,6 +2,10 @@
 
 OncoAlert is an AI-powered cancer detection system that utilizes machine learning to analyze medical images and provide accurate cancer type predictions with 96% accuracy. The system supports detection of brain, kidney, breast, and oral cancers through advanced image analysis.
 
+## Presentation
+
+![OncoAlert Demo](client/public/OncoAlert.mp4)
+
 ## Installation
 
 ### Prerequisites
