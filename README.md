@@ -80,6 +80,7 @@ npm start
 - **Machine Learning**: XGBoost, TensorFlow, Keras, scikit-learn
 - **Image Processing**: OpenCV, PIL
 
+<<<<<<< HEAD
 ## Project Structure
 
 ```
@@ -96,6 +97,8 @@ OncoAlert/
 └── README.md
 ```
 
+=======
+>>>>>>> origin/main
 ## Contributing
 
 1. Fork the repository
